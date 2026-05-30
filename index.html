@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅遊花費記帳系統</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#1D9E75;--gl:#E1F5EE;--gd:#0F6E56;--bg:#f5f5f0;--w:#fff;--s:#f7f7f5;--b:#e5e5e3;--t:#1a1a19;--t2:#6b6b68}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+#auth{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;overflow-y:auto}
+.aw{width:100%;max-width:400px}
+.logo{width:56px;height:56px;background:var(--g);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px;color:#fff}
+.atabs{display:flex;background:var(--s);border-radius:10px;padding:3px;gap:3px;border:.5px solid var(--b);margin-bottom:16px}
+.atab{flex:1;padding:8px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;background:transparent;color:var(--t2);transition:all .15s}
+.atab.on{background:var(--w);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.acard{background:var(--w);border:.5px solid var(--b);border-radius:14px;padding:1.5rem}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.f label{font-size:11px;color:var(--t2);font-weight:500}
+.f input,.f select,.f textarea{padding:9px 10px;border:.5px solid var(--b);border-radius:8px;font-size:13px;background:var(--s);color:var(--t);font-family:inherit;width:100%}
+.f input:focus,.f select:focus{outline:none;border-color:var(--g);background:var(--w)}
+.f textarea{resize:vertical;min-height:55px}
+.f.full{grid-column:1/-1}
+.pw{position:relative}.pw input{padding-right:38px}
+.eye{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:var(--t2);font-size:14px;padding:2px}
+.btn{padding:8px 14px;border:.5px solid var(--b);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--w);color:var(--t);font-family:inherit;transition:all .15s;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--s)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.g{background:var(--g);color:#fff;border-color:var(--g)}.btn.g:hover:not(:disabled){background:var(--gd)}
+.btn.r{color:#c0392b;border-color:transparent;background:transparent}.btn.r:hover{background:#fde8e8}
+.btn.sm{padding:5px 9px;font-size:11px}
+.btn.fw{width:100%;justify-content:center;padding:11px}
+.brow{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+.err{background:#fde8e8;color:#c0392b;border-radius:8px;padding:8px 12px;font-size:12px;margin-top:10px;display:none}
+.err.on{display:block}
+.ok{background:var(--gl);color:var(--gd);border-radius:8px;padding:8px 12px;font-size:12px;margin-top:10px;display:none}
+.ok.on{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.ar{display:flex;gap:6px}.ar input{flex:1}.ar select{width:84px}
+#app{display:none;max-width:900px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1.5rem}
+.hdr h1{font-size:21px;font-weight:500;display:flex;align-items:center;gap:9px}
+.hdr p{font-size:13px;color:var(--t2);margin-top:3px}
+.hdr-r{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);padding:5px 10px;background:var(--s);border-radius:20px;border:.5px solid var(--b)}
+.pill i{color:var(--g)}
+.tsec{background:var(--w);border:.5px solid var(--b);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem}
+.tsh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tsh h2{font-size:13px;font-weight:500;color:var(--t2)}
+.tcs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tc{flex-shrink:0;width:170px;padding:10px 12px;border:.5px solid var(--b);border-radius:10px;cursor:pointer;transition:all .15s;background:var(--s)}
+.tc.on{border-color:var(--g);border-width:1.5px;background:var(--gl)}
+.tc:hover:not(.on){border-color:#bbb;background:var(--w)}
+.tc .n{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .d{font-size:11px;color:var(--t2);margin-top:2px;display:flex;align-items:center;gap:3px}
+.tc .a{font-size:13px;font-weight:500;color:var(--gd);margin-top:7px}
+.tc.new{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t2);font-size:12px;background:transparent;min-height:90px}
+.tc.new:hover{color:var(--g);border-color:var(--g);background:var(--gl)}
+.pbdg{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500;background:#EEEDFE;color:#534AB7;margin-top:4px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:1.25rem}
+.sc{background:var(--s);border-radius:8px;padding:.875rem}
+.sc .l{font-size:11px;color:var(--t2);margin-bottom:5px}
+.sc .v{font-size:20px;font-weight:500}
+.sc .ss{font-size:11px;color:var(--t2);margin-top:2px}
+.tabs{display:flex;gap:4px;background:var(--w);border:.5px solid var(--b);border-radius:8px;padding:4px;margin-bottom:1.25rem}
+.tab{flex:1;padding:7px 8px;border:none;background:none;border-radius:6px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit}
+.tab.on{background:var(--g);color:#fff}
+.tab:hover:not(.on){background:var(--s);color:var(--t)}
+.card{background:var(--w);border:.5px solid var(--b);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.st{font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.el{display:flex;flex-direction:column;gap:7px}
+.ei{background:var(--w);border:.5px solid var(--b);border-radius:10px;padding:.875rem 1.25rem;display:flex;align-items:center;gap:10px}
+.ei:hover{border-color:#bbb}
+.ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ei-n{flex:1;min-width:0}
+.en{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.eam{text-align:right;flex-shrink:0}
+.eam .o{font-size:14px;font-weight:500}
+.eam .tw{font-size:11px;color:var(--t2)}
+.eact{display:flex;gap:3px;flex-shrink:0}
+.chip{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500}
+.cf{background:#FAEEDA;color:#854F0B}.ct{background:#E6F1FB;color:#185FA5}
+.ch{background:#EEEDFE;color:#534AB7}.cs{background:#FBEAF0;color:#993556}
+.ca{background:#EAF3DE;color:#3B6D11}.co{background:#F1EFE8;color:#5F5E5A}
+.fr{display:flex;gap:7px;margin-bottom:.875rem;flex-wrap:wrap;align-items:center}
+.fr select,.fr input[type=text]{padding:6px 9px;border:.5px solid var(--b);border-radius:8px;font-size:12px;background:var(--w);color:var(--t);font-family:inherit}
+.inv{border:.5px solid var(--b);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.ivh{display:flex;align-items:center;gap:8px;padding:9px 13px;cursor:pointer;background:var(--s);user-select:none}
+.ivh:hover,.ivh.op{background:var(--gl)}
+.ivh .lb{flex:1;font-size:12px;font-weight:500}
+.ivh .bd{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--gl);color:var(--gd);font-weight:500}
+.ivh .cv{font-size:14px;color:var(--t2);transition:transform .2s}
+.ivh.op .cv{transform:rotate(180deg)}
+.ivb{display:none;padding:13px;border-top:.5px solid var(--b)}
+.ivb.op{display:block}
+.dz{border:1.5px dashed var(--b);border-radius:9px;padding:1.3rem;text-align:center;cursor:pointer;transition:all .2s}
+.dz:hover,.dz.dg{border-color:var(--g);background:var(--gl)}
+.dz i{font-size:26px;color:var(--t2);margin-bottom:6px;display:block}
+.dz p{font-size:12px;color:var(--t2)}.dz strong{color:var(--g)}
+.pr{display:flex;align-items:center;gap:10px;background:var(--s);border-radius:9px;padding:8px 11px}
+.pr img{width:50px;height:50px;object-fit:cover;border-radius:7px;cursor:pointer;flex-shrink:0}
+.pr .pi{flex:1;min-width:0}
+.pr .pn{font-size:12px;font-weight:500}
+.pr .ps{font-size:11px;color:var(--t2);margin-top:2px}
+.ob{background:var(--gl);border-radius:9px;padding:10px 13px;margin-top:9px}
+.obt{font-size:11px;font-weight:500;color:var(--gd);display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.of{display:flex;gap:8px;margin-bottom:4px}
+.of .k{font-size:11px;color:var(--gd);width:40px;flex-shrink:0}
+.of .v{font-size:12px;font-weight:500;color:#085041}
+.ait{display:flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;background:var(--gl);color:var(--gd);border-radius:20px;width:fit-content;margin-top:4px}
+.rt{width:22px;height:22px;object-fit:cover;border-radius:4px;cursor:pointer;vertical-align:middle;margin-right:3px}
+.cr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cr .cl{width:60px;font-size:11px;color:var(--t2);text-align:right;flex-shrink:0}
+.cr .cw{flex:1;background:var(--s);border-radius:4px;height:20px;overflow:hidden}
+.cr .cf2{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:7px;font-size:10px;font-weight:500;color:#fff;transition:width .5s}
+.cr .cvv{width:76px;font-size:11px;text-align:right;color:var(--t2);flex-shrink:0}
+.eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}
+.ec{background:var(--s);border-radius:8px;padding:9px;text-align:center}
+.ec .cu{font-size:16px;font-weight:500}.ec .rv{font-size:11px;color:var(--t2)}
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:500;padding:1rem}
+.mov.op{display:flex}
+.mdl{background:var(--w);border-radius:12px;padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.mh h3{font-size:15px;font-weight:500}
+.pc{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:.5px solid var(--b);background:var(--s);color:var(--t2);transition:all .15s}
+.pc.on{background:var(--gl);color:var(--gd);border-color:var(--g)}
+.ld{display:inline-block;animation:bk 1.2s infinite}
+.ld:nth-child(2){animation-delay:.2s}.ld:nth-child(3){animation-delay:.4s}
+@keyframes bk{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.sp{display:inline-block;animation:sp2 1s linear infinite}
+@keyframes sp2{to{transform:rotate(360deg)}}
+.emp{text-align:center;padding:2.5rem;color:var(--t2)}
+.emp i{font-size:44px;margin-bottom:10px;display:block}
+.ntr{text-align:center;padding:3rem;color:var(--t2)}
+.ntr i{font-size:48px;margin-bottom:12px;display:block}
+#hf{display:none}
+.tmb{padding:8px 13px;border-radius:8px;font-size:12px;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+</style>
+</head>
+<body>
+<div id="auth">
+ <div class="aw">
+  <div style="text-align:center;margin-bottom:1.5rem">
+   <div class="logo"><i class="ti ti-world"></i></div>
+   <h2 style="font-size:21px;font-weight:500;margin-bottom:5px">旅遊花費記帳系統</h2>
+   <p style="font-size:13px;color:var(--t2)">每次開啟須重新登入</p>
+  </div>
+  <div class="atabs">
+   <button class="atab on" id="tl" onclick="sw('l')">登入</button>
+   <button class="atab" id="tr" onclick="sw('r')">註冊新帳號</button>
+  </div>
+  <div class="acard">
+   <div id="fl">
+    <div class="f"><label>電子郵件</label><input type="email" id="le" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="f"><label>密碼</label><div class="pw"><input type="password" id="lp" placeholder="輸入密碼" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button class="eye" onclick="ep('lp',this)"><i class="ti ti-eye"></i></button></div></div>
+    <div style="margin-top:16px"><button class="btn g fw" id="bl" onclick="login()"><i class="ti ti-login"></i> 登入</button></div>
+    <div class="err" id="lerr"></div>
+   </div>
+   <div id="fr" style="display:none">
+    <div class="f"><label>您的名字</label><input type="text" id="rn" placeholder="旅遊達人小明"></div>
+    <div class="f"><label>電子郵件</label><input type="email" id="re" placeholder="you@example.com"></div>
+    <div class="f"><label>密碼（至少 6 位）</label><div class="pw"><input type="password" id="rp" placeholder="設定密碼"><button class="eye" onclick="ep('rp',this)"><i class="ti ti-eye"></i></button></div></div>
+    <div class="f"><label>確認密碼</label><input type="password" id="rp2" placeholder="再輸入一次" onkeydown="if(event.key==='Enter')reg()"></div>
+    <div style="margin-top:16px"><button class="btn g fw" id="br" onclick="reg()"><i class="ti ti-user-plus"></i> 建立帳號</button></div>
+    <div class="err" id="rerr"></div>
+    <div class="ok" id="rok"></div>
+   </div>
+  </div>
+  <p style="text-align:center;font-size:11px;color:var(--t2);margin-top:12px;line-height:1.7">密碼以 SHA-256 加密儲存於瀏覽器<br>關閉頁面即自動登出</p>
+ </div>
+</div>
+<div id="app">
+ <div class="hdr">
+  <div><h1><i class="ti ti-world" style="color:var(--g)"></i>旅遊花費記帳</h1><p>多行程管理 · AI分類 · 多幣別 · 發票OCR</p></div>
+  <div class="hdr-r">
+   <div class="pill"><i class="ti ti-user-circle"></i><span id="ud"></span></div>
+   <button class="btn sm" onclick="xCSV()"><i class="ti ti-download"></i> CSV</button>
+   <button class="btn sm r" onclick="logout()"><i class="ti ti-logout"></i> 登出</button>
+  </div>
+ </div>
+ <div id="tm"></div>
+ <div class="tsec">
+  <div class="tsh"><h2><i class="ti ti-briefcase"></i> 我的旅遊行程</h2><button class="btn sm g" onclick="openTM()"><i class="ti ti-plus"></i> 新增</button></div>
+  <div class="tcs" id="tcs"></div>
+ </div>
+ <div id="nt" class="ntr" style="display:none"><i class="ti ti-map-off"></i><p>請新增旅遊行程</p></div>
+ <div id="tc" style="display:none">
+  <div style="background:var(--gl);border-radius:10px;padding:11px 15px;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+   <div><div id="bn" style="font-size:15px;font-weight:500;color:#085041"></div><div id="bm" style="font-size:12px;color:var(--gd);margin-top:2px"></div></div>
+   <div style="display:flex;gap:7px"><button class="btn sm" onclick="editT()"><i class="ti ti-edit"></i> 編輯</button><button class="btn sm r" onclick="delT()"><i class="ti ti-trash"></i> 刪除</button></div>
+  </div>
+  <div class="sg">
+   <div class="sc"><div class="l">總花費 TWD</div><div class="v" id="s0">$0</div><div class="ss">此次行程</div></div>
+   <div class="sc"><div class="l">記錄筆數</div><div class="v" id="s1">0</div><div class="ss">筆消費</div></div>
+   <div class="sc"><div class="l">最大單筆</div><div class="v" id="s2">$0</div><div class="ss">TWD</div></div>
+   <div class="sc"><div class="l">日均花費</div><div class="v" id="s3">$0</div><div class="ss">TWD/天</div></div>
+  </div>
+  <div class="tabs">
+   <button class="tab on" onclick="st('l')"><i class="ti ti-list"></i> 記錄</button>
+   <button class="tab" onclick="st('a')"><i class="ti ti-plus"></i> 新增</button>
+   <button class="tab" onclick="st('n')"><i class="ti ti-chart-pie"></i> 分析</button>
+  </div>
+  <div id="tl2">
+   <div class="fr">
+    <select id="fc" onchange="rl()"><option value="">所有類別</option><option value="food">餐飲</option><option value="transport">交通</option><option value="hotel">住宿</option><option value="shopping">購物</option><option value="activity">景點</option><option value="other">其他</option></select>
+    <select id="fcu" onchange="rl()"><option value="">所有幣別</option><option>TWD</option><option>JPY</option><option>USD</option><option>EUR</option><option>KRW</option><option>THB</option></select>
+    <input type="text" id="fq" placeholder="搜尋..." oninput="rl()" style="width:120px">
+   </div>
+   <div class="el" id="el"></div>
+  </div>
+  <div id="ta" style="display:none"><div class="card"><div class="st">新增消費記錄</div>
+   <div class="inv">
+    <div class="ivh" id="ih" onclick="ti()"><i class="ti ti-scan" style="color:var(--g);font-size:15px"></i><span class="lb">上傳發票自動填入</span><span class="bd" id="ib" style="display:none">已辨識</span><i class="ti ti-chevron-down cv"></i></div>
+    <div class="ivb" id="ivb">
+     <div id="dw"><div class="dz" id="dz" onclick="document.getElementById('hf').click()" ondrop="dDrop(event)" ondragover="dOver(event)" ondragleave="dLeave(event)"><i class="ti ti-photo-up"></i><p><strong>點擊</strong>或拖放發票圖片</p><p style="font-size:11px;margin-top:3px">JPG / PNG</p></div></div>
+     <div id="pv" style="display:none">
+      <div class="pr"><img id="ith" src="" onclick="sImg(this.src)"><div class="pi"><div class="pn" id="ifn"></div><div class="ps" id="ist"></div></div><button class="btn sm r" onclick="cInv()"><i class="ti ti-x"></i></button></div>
+      <div id="ob" class="ob" style="display:none"><div class="obt"><i class="ti ti-sparkles"></i> AI 辨識結果</div>
+       <div class="of"><span class="k">名稱</span><span class="v" id="o1"></span></div>
+       <div class="of"><span class="k">金額</span><span class="v" id="o2"></span></div>
+       <div class="of"><span class="k">日期</span><span class="v" id="o3"></span></div>
+       <div class="of"><span class="k">類別</span><span class="v" id="o4"></span></div>
+       <div style="display:flex;gap:7px;margin-top:9px"><button class="btn sm g" onclick="apOcr()"><i class="ti ti-check"></i> 套用</button><button class="btn sm" onclick="cInv()"><i class="ti ti-refresh"></i> 重傳</button></div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="g2">
+    <div class="f full"><label>消費名稱</label><input type="text" id="fn" placeholder="例：壽司郎午餐、新幹線車票..." oninput="aa()"><div id="ai" style="display:none" class="ait"><i class="ti ti-sparkles"></i><span id="aitx"></span></div></div>
+    <div class="f"><label>金額</label><div class="ar"><input type="number" id="fa" placeholder="0" min="0" step="0.01"><select id="fcu2"><option>TWD</option><option>JPY</option><option>USD</option><option>EUR</option><option>KRW</option><option>THB</option><option>HKD</option><option>GBP</option><option>SGD</option><option>AUD</option></select></div></div>
+    <div class="f"><label>日期</label><input type="date" id="fd"></div>
+    <div class="f"><label>類別</label><select id="fk"><option value="food">🍜 餐飲</option><option value="transport">🚆 交通</option><option value="hotel">🏨 住宿</option><option value="shopping">🛍 購物</option><option value="activity">🎡 景點</option><option value="other">📦 其他</option></select></div>
+    <div class="f"><label>地點</label><input type="text" id="fl" placeholder="例：東京、大阪..."></div>
+    <div class="f full"><label>備註</label><textarea id="fno" placeholder="（選填）"></textarea></div>
+   </div>
+   <div class="brow"><button class="btn" onclick="cForm()"><i class="ti ti-x"></i> 清除</button><button class="btn g" onclick="sExp()"><i class="ti ti-check"></i> 儲存記錄</button></div>
+  </div></div>
+  <div id="tn" style="display:none">
+   <div class="card" style="margin-bottom:1rem"><div class="st">各類別花費</div><div id="cc"></div></div>
+   <div class="card" style="margin-bottom:1rem"><div class="st">各地點花費</div><div id="cl"></div></div>
+   <div class="card"><div class="st">參考匯率（對 TWD）</div><div class="eg">
+    <div class="ec"><div class="cu">JPY</div><div class="rv">1≈0.21</div></div><div class="ec"><div class="cu">USD</div><div class="rv">1≈32.5</div></div>
+    <div class="ec"><div class="cu">EUR</div><div class="rv">1≈35.2</div></div><div class="ec"><div class="cu">KRW</div><div class="rv">1≈0.024</div></div>
+    <div class="ec"><div class="cu">THB</div><div class="rv">1≈0.91</div></div><div class="ec"><div class="cu">HKD</div><div class="rv">1≈4.16</div></div>
+    <div class="ec"><div class="cu">GBP</div><div class="rv">1≈41.3</div></div><div class="ec"><div class="cu">SGD</div><div class="rv">1≈24.0</div></div>
+   </div></div>
+  </div>
+ </div>
+</div>
+<div class="mov" id="mo"><div class="mdl"><div class="mh"><h3 id="mt">新增旅遊行程</h3><button class="btn sm" onclick="cTM()"><i class="ti ti-x"></i></button></div>
+ <div class="g2">
+  <div class="f full"><label>行程名稱</label><input type="text" id="mn" placeholder="例：2025 日本關西之旅"></div>
+  <div class="f full"><label>旅遊目的</label>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px" id="pc">
+    <div class="pc" onclick="tp(this,'休閒度假')">休閒度假</div><div class="pc" onclick="tp(this,'商務出差')">商務出差</div>
+    <div class="pc" onclick="tp(this,'美食探索')">美食探索</div><div class="pc" onclick="tp(this,'文化體驗')">文化體驗</div>
+    <div class="pc" onclick="tp(this,'購物血拼')">購物血拼</div><div class="pc" onclick="tp(this,'冒險戶外')">冒險戶外</div>
+    <div class="pc" onclick="tp(this,'蜜月旅行')">蜜月旅行</div><div class="pc" onclick="tp(this,'家庭親子')">家庭親子</div>
+   </div>
+   <input type="text" id="mc" placeholder="或自行輸入..." style="margin-top:8px">
+  </div>
+  <div class="f"><label>出發日期</label><input type="date" id="ms"></div>
+  <div class="f"><label>回程日期</label><input type="date" id="me"></div>
+  <div class="f full"><label>目的地</label><input type="text" id="md" placeholder="日本大阪、韓國首爾..."></div>
+  <div class="f full"><label>預算（TWD）</label><input type="number" id="mb" placeholder="0"></div>
+  <div class="f full"><label>備忘</label><textarea id="mm" placeholder="（選填）"></textarea></div>
+ </div>
+ <div class="brow"><button class="btn" onclick="cTM()">取消</button><button class="btn g" onclick="sTrp()"><i class="ti ti-check"></i> 儲存</button></div>
+</div></div>
+<div class="mov" id="em"><div class="mdl"><div class="mh"><h3>編輯消費記錄</h3><button class="btn sm" onclick="cEM()"><i class="ti ti-x"></i></button></div>
+ <div class="g2">
+  <div class="f full"><label>消費名稱</label><input type="text" id="en"></div>
+  <div class="f"><label>金額</label><div class="ar"><input type="number" id="ea"><select id="ecu"><option>TWD</option><option>JPY</option><option>USD</option><option>EUR</option><option>KRW</option><option>THB</option><option>HKD</option><option>GBP</option><option>SGD</option><option>AUD</option></select></div></div>
+  <div class="f"><label>日期</label><input type="date" id="ed"></div>
+  <div class="f"><label>類別</label><select id="ek"><option value="food">🍜 餐飲</option><option value="transport">🚆 交通</option><option value="hotel">🏨 住宿</option><option value="shopping">🛍 購物</option><option value="activity">🎡 景點</option><option value="other">📦 其他</option></select></div>
+  <div class="f"><label>地點</label><input type="text" id="elo"></div>
+  <div class="f full"><label>備註</label><textarea id="eno"></textarea></div>
+ </div>
+ <div class="brow"><button class="btn" onclick="cEM()">取消</button><button class="btn g" onclick="uExp()"><i class="ti ti-check"></i> 儲存</button></div>
+</div></div>
+<div class="mov" id="im" onclick="cIM()"><div class="mdl" style="max-width:380px;text-align:center" onclick="event.stopPropagation()">
+ <div class="mh"><h3>發票圖片</h3><button class="btn sm" onclick="cIM()"><i class="ti ti-x"></i></button></div>
+ <img id="imf" style="max-width:100%;border-radius:8px">
+</div></div>
+<input type="file" id="hf" accept="image/*" onchange="hfSel(event)">
+<script>
+const R={TWD:1,JPY:.21,USD:32.5,EUR:35.2,KRW:.024,THB:.91,HKD:4.16,GBP:41.3,SGD:24,AUD:21.5};
+const C={food:{lb:'餐飲',ic:'ti-bowl-chopsticks',co:'#BA7517',bg:'#FAEEDA',cl:'cf'},transport:{lb:'交通',ic:'ti-train',co:'#185FA5',bg:'#E6F1FB',cl:'ct'},hotel:{lb:'住宿',ic:'ti-bed',co:'#534AB7',bg:'#EEEDFE',cl:'ch'},shopping:{lb:'購物',ic:'ti-shopping-bag',co:'#993556',bg:'#FBEAF0',cl:'cs'},activity:{lb:'景點',ic:'ti-photo',co:'#3B6D11',bg:'#EAF3DE',cl:'ca'},other:{lb:'其他',ic:'ti-dots',co:'#5F5E5A',bg:'#F1EFE8',cl:'co'}};
+const KW={food:['餐','食','飯','麵','壽司','拉麵','咖啡','料理','小吃','鰻','便利','7-11','全家','coffee','restaurant','lunch','dinner','breakfast','cafe'],transport:['車','機場','地鐵','電車','巴士','計程','新幹線','JR','bus','taxi','train','subway','flight','機票','uber','捷運','高鐵'],hotel:['住宿','飯店','旅館','hostel','hotel','民宿','airbnb','酒店'],shopping:['購物','藥粧','電器','免稅','百貨','donki','唐吉訶德','服飾','鞋','包包','紀念品'],activity:['票','門票','景點','博物館','參觀','遊樂','迪士尼','環球','入場','觀光']};
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const today=()=>new Date().toISOString().split('T')[0];
+const toT=(a,c)=>a*(R[c]||1);
+const fmt=n=>Math.round(n).toLocaleString();
+async function h256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+const lsGet=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let U=null,DB={trips:[],expenses:{}},CUR=null,EID=null,TID=null,PURS=[],ATMR=null;
+let INV={url:null,p:null,open:false};
+function sw(t){$('tl').classList.toggle('on',t==='l');$('tr').classList.toggle('on',t==='r');$('fl').style.display=t==='l'?'':'none';$('fr').style.display=t==='r'?'':'none';}
+function ep(id,btn){const e=$(id),h=e.type==='password';e.type=h?'text':'password';btn.innerHTML=`<i class="ti ti-eye${h?'-off':''}"></i>`;}
+function er(id,m){const e=$(id);e.textContent=m;e.classList.add('on');}
+function ce(id){$(id).classList.remove('on');}
+async function reg(){
+  ce('rerr');$('rok').classList.remove('on');
+  const nm=$('rn').value.trim(),em=$('re').value.trim().toLowerCase(),pw=$('rp').value,pw2=$('rp2').value;
+  if(!nm)return er('rerr','請填寫名字');
+  if(!em||!em.includes('@'))return er('rerr','請輸入有效電子郵件');
+  if(pw.length<6)return er('rerr','密碼至少 6 個字元');
+  if(pw!==pw2)return er('rerr','兩次密碼不一致');
+  const btn=$('br');btn.innerHTML='<i class="ti ti-loader sp"></i> 處理中...';btn.disabled=true;
+  const eh=await h256(em),pwh=await h256(pw+eh);
+  if(lsGet('u_'+eh)){er('rerr','此 Email 已註冊，請直接登入');btn.innerHTML='<i class="ti ti-user-plus"></i> 建立帳號';btn.disabled=false;return;}
+  lsSet('u_'+eh,{eh,pwh,name:nm,email:em});
+  lsSet('d_'+eh,{trips:[],expenses:{},ut:Date.now()});
+  btn.innerHTML='<i class="ti ti-user-plus"></i> 建立帳號';btn.disabled=false;
+  const ok=$('rok');ok.textContent='✓ 帳號建立成功！歡迎 '+nm;ok.classList.add('on');
+  setTimeout(()=>{$('le').value=em;sw('l');},1400);
+}
+async function login(){
+  ce('lerr');
+  const em=$('le').value.trim().toLowerCase(),pw=$('lp').value;
+  if(!em)return er('lerr','請輸入電子郵件');
+  if(!pw)return er('lerr','請輸入密碼');
+  const btn=$('bl');btn.innerHTML='<i class="ti ti-loader sp"></i> 驗證中...';btn.disabled=true;
+  const eh=await h256(em),pwh=await h256(pw+eh);
+  const ud=lsGet('u_'+eh);
+  if(!ud){er('lerr','找不到此帳號，請先註冊');btn.innerHTML='<i class="ti ti-login"></i> 登入';btn.disabled=false;return;}
+  if(ud.pwh!==pwh){er('lerr','密碼錯誤');btn.innerHTML='<i class="ti ti-login"></i> 登入';btn.disabled=false;return;}
+  U={eh,name:ud.name,email:em};
+  const d=lsGet('d_'+eh);
+  DB=d&&d.trips?{trips:d.trips||[],expenses:d.expenses||{}}:{trips:[],expenses:{}};
+  btn.innerHTML='<i class="ti ti-login"></i> 登入';btn.disabled=false;
+  enterApp();
+}
+function logout(){if(!confirm('確定登出？'))return;U=null;DB={trips:[],expenses:{}};CUR=null;$('lp').value='';$('app').style.display='none';$('auth').style.display='flex';}
+function enterApp(){$('auth').style.display='none';$('app').style.display='';$('ud').textContent=U.name+' · '+U.email;renderT();if(DB.trips.length)selT(DB.trips[0].id);else $('nt').style.display='';$('fd').value=today();topM('ok','✓ 歡迎，'+U.name+'！');}
+function save(){if(!U)return;const safe={};Object.entries(DB.expenses).forEach(([k,v])=>{safe[k]=v.map(({receiptDataUrl,...r})=>({...r,hr:!!receiptDataUrl}));});lsSet('d_'+U.eh,{trips:DB.trips,expenses:safe,ut:Date.now()});}
+function topM(t,html,ms=4000){const bg={ok:'var(--gl)',err:'#fde8e8',info:'#dbeafe'};const tc={ok:'var(--gd)',err:'#c0392b',info:'#1e40af'};const ic={ok:'circle-check',err:'circle-x',info:'info-circle'};$('tm').innerHTML=`<div class="tmb" style="background:${bg[t]};color:${tc[t]}"><i class="ti ti-${ic[t]}"></i>${html}</div>`;if(ms>0)setTimeout(()=>$('tm').innerHTML='',ms);}
+function renderT(){let h=DB.trips.map(t=>{const tot=(DB.expenses[t.id]||[]).reduce((s,e)=>s+toT(e.amount,e.currency),0);return`<div class="tc${t.id===CUR?' on':''}" onclick="selT('${t.id}')"><div class="n">${t.name}</div><div class="d"><i class="ti ti-map-pin" style="font-size:10px"></i>${t.dest||'未設定'}</div><div class="d"><i class="ti ti-calendar" style="font-size:10px"></i>${t.start||'?'} ~ ${t.end||'?'}</div>${t.purpose?`<div><span class="pbdg">${t.purpose}</span></div>`:''}<div class="a">TWD ${fmt(tot)}</div></div>`;}).join('');h+=`<div class="tc new" onclick="openTM()"><i class="ti ti-plus" style="font-size:22px"></i><span>新增行程</span></div>`;$('tcs').innerHTML=h;}
+function selT(id){CUR=id;renderT();const t=DB.trips.find(x=>x.id===id);if(!t)return;$('nt').style.display='none';$('tc').style.display='';$('bn').textContent=t.name;let m=`${t.dest||''} · ${t.start||'?'} ~ ${t.end||'?'}`;if(t.purpose)m+=` · ${t.purpose}`;if(t.budget)m+=` · 預算 TWD ${fmt(t.budget)}`;$('bm').textContent=m;updS();st('l');}
+function updS(){if(!CUR)return;const ex=DB.expenses[CUR]||[];const tots=ex.map(e=>toT(e.amount,e.currency));const tot=tots.reduce((a,b)=>a+b,0);const t=DB.trips.find(x=>x.id===CUR);const days=t&&t.start&&t.end?Math.max(1,Math.ceil((new Date(t.end)-new Date(t.start))/86400000)+1):1;$('s0').textContent='$'+fmt(tot);$('s1').textContent=ex.length;$('s2').textContent='$'+fmt(tots.length?Math.max(...tots):0);$('s3').textContent='$'+fmt(tot/days);}
+function openTM(eid){PURS=[];document.querySelectorAll('#pc .pc').forEach(c=>c.classList.remove('on'));['mn','mc','ms','me','md','mm'].forEach(id=>$(id).value='');$('mb').value='';TID=eid||null;$('mt').textContent=eid?'編輯行程':'新增旅遊行程';if(eid){const t=DB.trips.find(x=>x.id===eid);if(t){$('mn').value=t.name;$('ms').value=t.start||'';$('me').value=t.end||'';$('md').value=t.dest||'';$('mb').value=t.budget||'';$('mm').value=t.memo||'';if(t.purposes){PURS=[...t.purposes];document.querySelectorAll('#pc .pc').forEach(c=>{if(PURS.includes(c.textContent))c.classList.add('on');});}$('mc').value=t.purposeCustom||'';}}$('mo').classList.add('op');}
+function cTM(){$('mo').classList.remove('op');}
+function tp(el,v){el.classList.toggle('on');PURS=el.classList.contains('on')?[...PURS,v]:PURS.filter(x=>x!==v);}
+function sTrp(){const name=$('mn').value.trim();if(!name){alert('請填寫行程名稱');return;}const c=$('mc').value.trim();const ap=[...PURS,...(c?[c]:[])];const td={id:TID||uid(),name,purposes:ap,purpose:ap.join('、'),purposeCustom:c,start:$('ms').value,end:$('me').value,dest:$('md').value,budget:parseFloat($('mb').value)||0,memo:$('mm').value};if(TID){const i=DB.trips.findIndex(x=>x.id===TID);if(i>=0)DB.trips[i]=td;}else{DB.trips.unshift(td);if(!DB.expenses[td.id])DB.expenses[td.id]=[];}save();cTM();renderT();if(!TID||CUR===td.id)selT(td.id);}
+function editT(){if(CUR)openTM(CUR);}
+function delT(){const t=DB.trips.find(x=>x.id===CUR);if(!confirm(`確定刪除「${t?.name}」？`))return;DB.trips=DB.trips.filter(x=>x.id!==CUR);delete DB.expenses[CUR];CUR=null;save();renderT();$('tc').style.display='none';$('nt').style.display='';}
+function st(n){['l','a','n'].forEach(x=>$('t'+x).style.display=x===n?'':'none');document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['l','a','n'][i]===n));if(n==='l')rl();if(n==='n')rAna();if(n==='a')$('fd').value=today();}
+function ti(){INV.open=!INV.open;$('ivb').classList.toggle('op',INV.open);$('ih').classList.toggle('op',INV.open);}
+function dOver(e){e.preventDefault();$('dz').classList.add('dg');}
+function dLeave(){$('dz').classList.remove('dg');}
+function dDrop(e){e.preventDefault();dLeave();const f=e.dataTransfer.files[0];if(f)iProc(f);}
+function hfSel(e){const f=e.target.files[0];if(f)iProc(f);e.target.value='';}
+function iProc(file){if(!file.type.startsWith('image/')){alert('請上傳圖片');return;}const r=new FileReader();r.onload=ev=>{INV.url=ev.target.result;INV.p=null;$('ith').src=ev.target.result;$('ifn').textContent=file.name;$('ist').innerHTML=`<span style="color:var(--g)">AI 辨識中<span class="ld">.</span><span class="ld">.</span><span class="ld">.</span></span>`;$('dw').style.display='none';$('pv').style.display='';$('ob').style.display='none';if(!INV.open)ti();iOCR(ev.target.result,file.type);};r.readAsDataURL(file);}
+async function iOCR(url,mt){try{const b64=url.split(',')[1];const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mt.startsWith('image/')?mt:'image/jpeg',data:b64}},{type:'text',text:'辨識發票，純JSON回傳：{"name":"名稱","amount":數字,"currency":"TWD/JPY/USD/KRW/EUR/THB","date":"YYYY-MM-DD","category":"food/transport/hotel/shopping/activity/other"}'}]}]})});const d=await res.json();const tx=(d.content||[]).map(c=>c.text||'').join('');let p;try{p=JSON.parse(tx.replace(/```json|```/g,'').trim());}catch{p={name:'',amount:0,currency:'TWD',date:today(),category:'other'};}INV.p=p;$('ist').innerHTML=`<span style="color:var(--gd)">✓ 辨識完成</span>`;$('o1').textContent=p.name||'—';$('o2').textContent=p.amount?(p.currency+' '+fmt(p.amount)):'—';$('o3').textContent=p.date||'—';$('o4').textContent=C[p.category]?.lb||'其他';$('ob').style.display='';$('ib').style.display='';}catch{$('ist').innerHTML='<span style="color:#c0392b">辨識失敗</span>';}}
+function apOcr(){const p=INV.p;if(!p)return;if(p.name)$('fn').value=p.name;if(p.amount)$('fa').value=p.amount;if(p.currency)$('fcu2').value=p.currency;if(p.date)$('fd').value=p.date;if(p.category)$('fk').value=p.category;$('ai').style.display='flex';$('aitx').textContent='已由發票填入「'+(C[p.category]?.lb||'其他')+'」';$('ist').innerHTML=`<span style="color:var(--gd)">✓ 已套用</span>`;$('ob').style.display='none';ti();}
+function cInv(){INV={url:null,p:null,open:INV.open};$('dw').style.display='';$('pv').style.display='none';$('ob').style.display='none';$('ith').src='';$('ib').style.display='none';$('hf').value='';}
+function gc(n){const s=n.toLowerCase();for(const[cat,kws]of Object.entries(KW)){if(kws.some(k=>s.includes(k)))return cat;}return'other';}
+function aa(){clearTimeout(ATMR);const n=$('fn').value.trim();if(!n){$('ai').style.display='none';return;}$('ai').style.display='flex';$('aitx').innerHTML='分析中<span class="ld">.</span><span class="ld">.</span><span class="ld">.</span>';ATMR=setTimeout(()=>{const c=gc(n);$('fk').value=c;$('aitx').textContent='自動分類為「'+C[c].lb+'」';},700);}
+function rl(){if(!CUR)return;const cat=$('fc').value,cur=$('fcu').value,q=$('fq').value.toLowerCase();const list=[...(DB.expenses[CUR]||[])].filter(e=>{if(cat&&e.category!==cat)return false;if(cur&&e.currency!==cur)return false;if(q&&!e.name.toLowerCase().includes(q)&&!(e.location||'').toLowerCase().includes(q))return false;return true;}).sort((a,b)=>b.date.localeCompare(a.date));const el=$('el');if(!list.length){el.innerHTML='<div class="emp"><i class="ti ti-receipt-off"></i><p>尚無記錄</p></div>';return;}el.innerHTML=list.map(e=>{const inf=C[e.category]||C.other;return`<div class="ei"><div class="ico" style="background:${inf.bg}"><i class="ti ${inf.ic}" style="color:${inf.co}"></i></div><div class="ei-n"><div class="en">${e.receiptDataUrl?`<img src="${e.receiptDataUrl}" class="rt" onclick="sImg(this.src)">`:''}${e.name}</div><div class="em"><span class="chip ${inf.cl}">${inf.lb}</span>${e.location?'<i class="ti ti-map-pin" style="font-size:10px"></i>'+e.location:''}<i class="ti ti-calendar" style="font-size:10px"></i>${e.date}</div></div><div class="eam"><div class="o">${e.currency!=='TWD'?e.currency+' '+fmt(e.amount):''}</div><div class="tw">TWD ${fmt(toT(e.amount,e.currency))}</div></div><div class="eact"><button class="btn sm" onclick="oEM('${e.id}')"><i class="ti ti-edit"></i></button><button class="btn sm r" onclick="dExp('${e.id}')"><i class="ti ti-trash"></i></button></div></div>`;}).join('');}
+function sExp(){const name=$('fn').value.trim(),amount=parseFloat($('fa').value);if(!name||isNaN(amount)||amount<=0){alert('請填寫消費名稱與金額');return;}if(!CUR){alert('請先選擇行程');return;}if(!DB.expenses[CUR])DB.expenses[CUR]=[];DB.expenses[CUR].push({id:uid(),name,amount,currency:$('fcu2').value,date:$('fd').value||today(),category:$('fk').value,location:$('fl').value,note:$('fno').value,receiptDataUrl:INV.url||null});save();cForm();st('l');updS();renderT();}
+function cForm(){['fn','fa','fl','fno'].forEach(id=>$(id).value='');$('fcu2').value='TWD';$('fk').value='food';$('fd').value=today();$('ai').style.display='none';cInv();if(INV.open)ti();}
+function oEM(id){const e=(DB.expenses[CUR]||[]).find(x=>x.id===id);if(!e)return;EID=id;$('en').value=e.name;$('ea').value=e.amount;$('ecu').value=e.currency;$('ed').value=e.date;$('ek').value=e.category;$('elo').value=e.location||'';$('eno').value=e.note||'';$('em').classList.add('op');}
+function cEM(){$('em').classList.remove('op');EID=null;}
+function uExp(){const ex=DB.expenses[CUR]||[];const i=ex.findIndex(x=>x.id===EID);if(i<0)return;ex[i]={...ex[i],name:$('en').value,amount:parseFloat($('ea').value),currency:$('ecu').value,date:$('ed').value,category:$('ek').value,location:$('elo').value,note:$('eno').value};save();cEM();rl();updS();renderT();}
+function dExp(id){if(!confirm('確定刪除？'))return;DB.expenses[CUR]=(DB.expenses[CUR]||[]).filter(e=>e.id!==id);save();rl();updS();renderT();}
+function sImg(src){$('imf').src=src;$('im').classList.add('op');}
+function cIM(){$('im').classList.remove('op');}
+function rAna(){if(!CUR)return;const ex=DB.expenses[CUR]||[];const cT={},lT={};ex.forEach(e=>{const t=toT(e.amount,e.currency);cT[e.category]=(cT[e.category]||0)+t;if(e.location)lT[e.location]=(lT[e.location]||0)+t;});const tot=Object.values(cT).reduce((a,b)=>a+b,0)||1;const bc={food:'#BA7517',transport:'#185FA5',hotel:'#534AB7',shopping:'#993556',activity:'#3B6D11',other:'#5F5E5A'};$('cc').innerHTML=Object.entries(cT).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{const p=(v/tot*100).toFixed(1);return`<div class="cr"><div class="cl">${C[c].lb}</div><div class="cw"><div class="cf2" style="width:${p}%;background:${bc[c]}">${p}%</div></div><div class="cvv">TWD ${fmt(v)}</div></div>`;}).join('')||'<p style="color:var(--t2);font-size:13px">尚無資料</p>';const le=Object.entries(lT).sort((a,b)=>b[1]-a[1]);const lt=le.reduce((a,[,v])=>a+v,0)||1;$('cl').innerHTML=le.map(([l,v])=>{const p=(v/lt*100).toFixed(1);return`<div class="cr"><div class="cl" style="width:64px">${l}</div><div class="cw"><div class="cf2" style="width:${p}%;background:var(--g)">${p}%</div></div><div class="cvv">TWD ${fmt(v)}</div></div>`;}).join('')||'<p style="color:var(--t2);font-size:13px">尚無地點資料</p>';}
+function xCSV(){const ex=DB.expenses[CUR]||[];const t=DB.trips.find(x=>x.id===CUR);const h=['行程','消費名稱','金額','幣別','TWD換算','日期','類別','地點','備註','有發票'];const rows=ex.map(e=>[t?.name||'',e.name,e.amount,e.currency,Math.round(toT(e.amount,e.currency)),e.date,C[e.category]?.lb||e.category,e.location||'',e.note||'',e.receiptDataUrl?'是':'否']);const csv=[h,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`旅遊記帳_${t?.name||'全部'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+</script>
+</body>
+</html>
